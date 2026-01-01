@@ -1,0 +1,70 @@
+{
+  "name": "orbit-carousel",
+  "version": "1.0.1",
+  "description": "A modern carousel/slider component with orbital animations for React and vanilla JavaScript",
+  "main": "dist/index.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "style": "dist/orbit-carousel.css",
+  "files": [
+    "dist",
+    "src/orbit-carousel.css"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./react": {
+      "import": "./dist/react/index.js",
+      "types": "./dist/react/index.d.ts"
+    },
+    "./css": "./dist/orbit-carousel.css"
+  },
+  "scripts": {
+    "build": "node build.js",
+    "test": "echo \"No tests yet\""
+  },
+  "keywords": [
+    "carousel",
+    "slider",
+    "orbit",
+    "react",
+    "swiper",
+    "slideshow",
+    "gallery",
+    "animation",
+    "component"
+  ],
+  "author": "Mahedi Amin <mahediamin@example.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MahediAmin/orbit-carousel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MahediAmin/orbit-carousel/issues"
+  },
+  "homepage": "https://github.com/MahediAmin/orbit-carousel#readme",
+  "peerDependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.47",
+    "@types/react-dom": "^18.2.18",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=12.0.0"
+  }
+}

@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orbit Carousel - Documentation & Demos</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    
+    <!-- Orbit Carousel CSS -->
+    <link rel="stylesheet" href="../../src/orbit-carousel.css">
+    
+    <!-- Prism for code highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    
+    <!-- Custom Styles -->
+    <style>
+        /* Sidebar professional styles */
+        .sidebar {
+            backdrop-filter: blur(20px) saturate(180%);
+            border-right: 1px solid rgba(229, 231, 235, 0.8);
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: inset -1px 0 0 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .dark .sidebar {
+            border-right: 1px solid rgba(75, 85, 99, 0.6);
+            background: rgba(17, 24, 39, 0.9);
+            box-shadow: inset -1px 0 0 0 rgba(255, 255, 255, 0.05);
+        }
+        
+        .sidebar-section {
+            border-bottom: 1px solid rgba(243, 244, 246, 0.6);
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .dark .sidebar-section {
+            border-bottom: 1px solid rgba(55, 65, 81, 0.6);
+        }
+        
+        .sidebar-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: rgb(107 114 128);
+            margin-bottom: 1rem;
+            padding: 0 1rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .sidebar-section-title::before {
+            content: '';
+            width: 20px;
+            height: 2px;
+            background: linear-gradient(90deg, rgb(59 130 246), transparent);
+            border-radius: 1px;
+        }
+        
+        .dark .sidebar-section-title {
+            color: rgb(156 163 175);
+        }
+        
+        .dark .sidebar-section-title::before {
+            background: linear-gradient(90deg, rgb(96 165 250), transparent);
+        }
+        
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: rgb(55 65 81);
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 0.5rem;
+            margin: 0 0.75rem 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid transparent;
+        }
+        
+        .sidebar-item span {
+            font-size: 1rem;
+            transition: transform 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .dark .sidebar-item {
+            color: rgb(209 213 219);
+        }
+        
+        .sidebar-item:hover {
+            background: rgba(59, 130, 246, 0.08);
+            color: rgb(37 99 235);
+            border-color: rgba(59, 130, 246, 0.2);
+            transform: translateX(2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+        
+        .sidebar-item:hover span {
+            transform: scale(1.1);
+        }
+        
+        .dark .sidebar-item:hover {
+            background: rgba(96, 165, 250, 0.1);
+            color: rgb(96 165 250);
+            border-color: rgba(96, 165, 250, 0.2);
+            box-shadow: 0 4px 12px rgba(96, 165, 250, 0.15);
+        }
+        
+        .sidebar-item.active {
+            background: linear-gradient(135deg, rgb(59 130 246) 0%, rgb(99 102 241) 100%);
+            color: white;
+            font-weight: 600;
+            border-color: transparent;
+            transform: translateX(4px);
+            box-shadow: 
+                0 8px 24px rgba(59, 130, 246, 0.25),
+                0 4px 12px rgba(99, 102, 241, 0.15);
+        }
+        
+        .sidebar-item.active span {
+            transform: scale(1.1);
+        }
+        
+        .sidebar-item.active::before {
+            content: '';
+            position: absolute;
+            left: -0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, rgb(59 130 246), rgb(99 102 241));
+            border-radius: 2px;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+        }
+        
+        .sidebar-item.active::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+            opacity: 0;
+            animation: shimmer 2s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { opacity: 0; transform: translateX(-100%); }
+            50% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(100%); }
+        }
+        
+        /* Logo animation */
+        .logo-icon {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4);
+            background-size: 200% 200%;
+            animation: gradient-shift 3s ease infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Header glassmorphism */
+        .header-glass {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .header-glass {
+            background: rgba(17, 24, 39, 0.9);
+            border-bottom: 1px solid rgba(75, 85, 99, 0.3);
+        }
+        
+        /* Theme toggle */
+        .theme-toggle {
+            background: rgba(243, 244, 246, 0.8);
+            border-radius: 0.75rem;
+            padding: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .dark .theme-toggle {
+            background: rgba(55, 65, 81, 0.8);
+        }
+        
+        .theme-btn {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            color: rgb(107 114 128);
+        }
+        
+        .theme-btn.active {
+            background: white;
+            color: rgb(59 130 246);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark .theme-btn.active {
+            background: rgb(55 65 81);
+            color: rgb(96 165 250);
+        }
+        
+        /* Contact buttons */
+        .contact-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        .github-btn {
+            background: rgb(55 65 81);
+            color: white;
+        }
+        
+        .github-btn:hover {
+            background: rgb(31 41 55);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .whatsapp-btn {
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+        }
+        
+        .whatsapp-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+        
+        /* Content area */
+        .main-content {
+            background: rgb(249 250 251);
+            min-height: calc(100vh - 4rem);
+        }
+        
+        .dark .main-content {
+            background: rgb(17 24 39);
+        }
+        
+        /* Cards */
+        .demo-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgb(229 231 235);
+            transition: all 0.3s ease;
+        }
+        
+        .dark .demo-card {
+            background: rgb(31 41 55);
+            border: 1px solid rgb(55 65 81);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+        
+        /* Code blocks */
+        pre[class*="language-"] {
+            border-radius: 0.75rem !important;
+            margin: 1rem 0 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <!-- Mobile menu overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 md:hidden hidden"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 header-glass">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <button id="mobile-menu-btn" class="md:hidden p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                    
+                    <a href="#" class="flex items-center gap-3">
+                        <div class="w-10 h-10 logo-icon rounded-xl flex items-center justify-center shadow-lg">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="font-bold text-xl bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                                Orbit Carousel
+                            </div>
+                            <div class="text-xs text-gray-500 dark:text-gray-400 font-medium">v1.0.0</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Right side items -->
+                <div class="flex items-center gap-4">
+                    <!-- Theme toggle -->
+                    <div class="theme-toggle">
+                        <button id="light-btn" class="theme-btn">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <path d="M12 1v2m0 18v2m11-11h-2M4 12H2m15.364-6.364l-1.414 1.414M6.05 17.95l-1.414 1.414m12.728 0l-1.414-1.414M6.05 6.05L4.636 4.636"></path>
+                            </svg>
+                        </button>
+                        <button id="dark-btn" class="theme-btn">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                            </svg>
+                        </button>
+                        <button id="system-btn" class="theme-btn">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                                <line x1="8" y1="21" x2="16" y2="21"></line>
+                                <line x1="12" y1="17" x2="12" y2="21"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Contact buttons -->
+                    <a href="https://github.com/MahediAmin" target="_blank" class="contact-btn github-btn hidden sm:flex">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                        <span>GitHub</span>
+                    </a>
+                    
+                    <a href="https://wa.me/8801778235029" target="_blank" class="contact-btn whatsapp-btn hidden sm:flex">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                        </svg>
+                        <span>WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main container -->
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed md:sticky top-16 left-0 w-80 h-[calc(100vh-4rem)] sidebar overflow-y-auto transition-transform md:translate-x-0 z-40">
+            <div class="p-6">
+                <!-- Getting Started -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Getting Started</div>
+                    <nav class="space-y-1">
+                        <a href="#installation" class="sidebar-item" data-section="installation">
+                            <span>📦</span> Installation
+                        </a>
+                        <a href="#basic-usage" class="sidebar-item" data-section="basic-usage">
+                            <span>🚀</span> Basic Usage
+                        </a>
+                        <a href="#html-structure" class="sidebar-item" data-section="html-structure">
+                            <span>🏗️</span> HTML Structure
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Demos -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Live Demos</div>
+                    <nav class="space-y-1">
+                        <a href="#basic-demo" class="sidebar-item" data-section="basic-demo">
+                            <span>🎯</span> Basic Demo
+                        </a>
+                        <a href="#static-mode" class="sidebar-item" data-section="static-mode">
+                            <span>📍</span> Static Mode
+                        </a>
+                        <a href="#autoplay" class="sidebar-item" data-section="autoplay">
+                            <span>▶️</span> Autoplay
+                        </a>
+                        <a href="#playground" class="sidebar-item" data-section="playground">
+                            <span>🎮</span> Playground
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Configuration -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Configuration</div>
+                    <nav class="space-y-1">
+                        <a href="#all-options" class="sidebar-item" data-section="all-options">
+                            <span>⚙️</span> All Options
+                        </a>
+                        <a href="#data-attributes" class="sidebar-item" data-section="data-attributes">
+                            <span>🏷️</span> Data Attributes
+                        </a>
+                        <a href="#breakpoints" class="sidebar-item" data-section="breakpoints">
+                            <span>📱</span> Breakpoints
+                        </a>
+                        <a href="#animations" class="sidebar-item" data-section="animations">
+                            <span>✨</span> Animations
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- API Reference -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">API Reference</div>
+                    <nav class="space-y-1">
+                        <a href="#methods" class="sidebar-item" data-section="methods">
+                            <span>🔧</span> Methods
+                        </a>
+                        <a href="#properties" class="sidebar-item" data-section="properties">
+                            <span>📊</span> Properties
+                        </a>
+                        <a href="#events" class="sidebar-item" data-section="events">
+                            <span>📡</span> Events
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Frameworks -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">Frameworks</div>
+                    <nav class="space-y-1">
+                        <a href="#react" class="sidebar-item" data-section="react">
+                            <span>⚛️</span> React
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- About -->
+                <div class="sidebar-section">
+                    <div class="sidebar-section-title">More</div>
+                    <nav class="space-y-1">
+                        <a href="#about" class="sidebar-item" data-section="about">
+                            <span>👨‍💻</span> About Me
+                        </a>
+                    </nav>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="flex-1 main-content">
+            <div class="container mx-auto px-6 py-8 max-w-5xl">
+                <!-- Installation -->
+                <section id="installation" class="mb-16">
+                    <h1 class="text-5xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        Installation
+                    </h1>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Get started with Orbit Carousel in your project
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="demo-card p-6">
+                            <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                                <span>📦</span> NPM
+                            </h3>
+                            <pre class="language-bash"><code>npm install orbit-carousel</code></pre>
+                        </div>
+
+                        <div class="demo-card p-6">
+                            <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                                <span>🌐</span> CDN
+                            </h3>
+                            <pre class="language-html"><code>&lt;link rel="stylesheet" href="https://unpkg.com/orbit-carousel/dist/orbit-carousel.css"&gt;
+&lt;script src="https://unpkg.com/orbit-carousel/dist/orbit-carousel.js"&gt;&lt;/script&gt;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>⬇️</span> Direct Download
+                        </h3>
+                        <p class="mb-4 text-gray-600 dark:text-gray-400">
+                            Download the files directly and include them in your project:
+                        </p>
+                        <div class="flex gap-4">
+                            <a href="../../src/orbit-carousel.js" download class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all shadow-lg">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                                </svg>
+                                orbit-carousel.js
+                            </a>
+                            <a href="../../src/orbit-carousel.css" download class="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all shadow-lg">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path>
+                                </svg>
+                                orbit-carousel.css
+                            </a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Basic Usage -->
+                <section id="basic-usage" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Basic Usage</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Create your first carousel in minutes
+                    </p>
+                    
+                    <div class="demo-card p-6 mb-6">
+                        <pre class="language-javascript"><code>// Initialize with default options
+const carousel = new OrbitCarousel('#myCarousel');
+
+// Initialize with custom options
+const carousel = new OrbitCarousel('#myCarousel', {
+    animation: 'spring',
+    autoplay: {
+        delay: 3000,
+        pauseOnMouseEnter: true
+    },
+    pagination: {
+        el: '.my-pagination',
+        clickable: true
+    }
+});</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>🚀</span> Auto-initialization
+                        </h3>
+                        <p class="mb-3 text-gray-600 dark:text-gray-400">
+                            You can also use data attributes for automatic initialization:
+                        </p>
+                        <pre class="language-html"><code>&lt;div data-orbit-carousel data-animation="spring" data-autoplay="3000"&gt;
+    &lt;!-- Your slides here --&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+    // Auto-initialize all carousels with data-orbit-carousel attribute
+    OrbitCarousel.autoInit();
+&lt;/script&gt;</code></pre>
+                    </div>
+                </section>
+
+                <!-- Basic Demo -->
+                <section id="basic-demo" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Basic Demo</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Simple carousel with default settings
+                    </p>
+                    
+                    <div class="demo-card p-8 mb-6">
+                        <div id="demo-basic" class="orbit-container">
+                            <div class="orbit-wrapper">
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop" alt="Sarah" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop" alt="Sarah" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Sarah Johnson</h3>
+                                        <p class="orbit-slide-role">Product Designer</p>
+                                    </div>
+                                </div>
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop" alt="Michael" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop" alt="Michael" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Michael Chen</h3>
+                                        <p class="orbit-slide-role">Frontend Developer</p>
+                                    </div>
+                                </div>
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop" alt="Emily" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop" alt="Emily" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Emily Rodriguez</h3>
+                                        <p class="orbit-slide-role">UX Researcher</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-lg font-semibold mb-3">Code</h3>
+                        <pre class="language-javascript"><code>const basicDemo = new OrbitCarousel('#demo-basic');</code></pre>
+                    </div>
+                </section>
+
+                <!-- HTML Structure -->
+                <section id="html-structure" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">HTML Structure</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Learn the proper HTML structure for Orbit Carousel
+                    </p>
+                    
+                    <div class="demo-card p-6 mb-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>🏗️</span> Required Structure
+                        </h3>
+                        <pre class="language-html"><code>&lt;div id="my-carousel" class="orbit-container"&gt;
+    &lt;div class="orbit-wrapper"&gt;
+        &lt;div class="orbit-slide"&gt;
+            &lt;div class="orbit-slide-thumb"&gt;
+                &lt;img src="thumbnail.jpg" alt="Thumbnail"&gt;
+            &lt;/div&gt;
+            &lt;div class="orbit-slide-content"&gt;
+                &lt;img src="image.jpg" alt="Main Image" class="orbit-slide-image"&gt;
+                &lt;h3 class="orbit-slide-name"&gt;Title&lt;/h3&gt;
+                &lt;p class="orbit-slide-role"&gt;Description&lt;/p&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;!-- More slides --&gt;
+    &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>📝</span> Class Descriptions
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                <code class="text-blue-600 dark:text-blue-400 font-semibold">.orbit-container</code>
+                                <span class="text-gray-600 dark:text-gray-400 ml-2">- Main carousel container</span>
+                            </div>
+                            <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                <code class="text-blue-600 dark:text-blue-400 font-semibold">.orbit-wrapper</code>
+                                <span class="text-gray-600 dark:text-gray-400 ml-2">- Slides wrapper</span>
+                            </div>
+                            <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                <code class="text-blue-600 dark:text-blue-400 font-semibold">.orbit-slide</code>
+                                <span class="text-gray-600 dark:text-gray-400 ml-2">- Individual slide</span>
+                            </div>
+                            <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                                <code class="text-blue-600 dark:text-blue-400 font-semibold">.orbit-slide-thumb</code>
+                                <span class="text-gray-600 dark:text-gray-400 ml-2">- Thumbnail container</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Static Mode -->
+                <section id="static-mode" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Static Mode</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Display a static carousel without automatic rotation
+                    </p>
+                    
+                    <div class="demo-card p-8 mb-6">
+                        <div id="demo-static" class="orbit-container">
+                            <div class="orbit-wrapper">
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop" alt="Tom" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop" alt="Tom" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Tom Wilson</h3>
+                                        <p class="orbit-slide-role">Backend Developer</p>
+                                    </div>
+                                </div>
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=150&h=150&fit=crop" alt="Anna" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=150&h=150&fit=crop" alt="Anna" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Anna Davis</h3>
+                                        <p class="orbit-slide-role">Data Scientist</p>
+                                    </div>
+                                </div>
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1566492031773-4f4e44671d66?w=150&h=150&fit=crop" alt="Jake" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1566492031773-4f4e44671d66?w=150&h=150&fit=crop" alt="Jake" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Jake Miller</h3>
+                                        <p class="orbit-slide-role">DevOps Engineer</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-lg font-semibold mb-3">Code</h3>
+                        <pre class="language-javascript"><code>const staticDemo = new OrbitCarousel('#demo-static', {
+    autoplay: false,
+    animation: 'slide'
+});</code></pre>
+                    </div>
+                </section>
+
+                <!-- Autoplay -->
+                <section id="autoplay" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Autoplay</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Automatic carousel rotation with customizable settings
+                    </p>
+                    
+                    <div class="demo-card p-8 mb-6">
+                        <div id="demo-autoplay" class="orbit-container">
+                            <div class="orbit-wrapper">
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?w=150&h=150&fit=crop" alt="Alex" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?w=150&h=150&fit=crop" alt="Alex" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Alex Thompson</h3>
+                                        <p class="orbit-slide-role">CEO & Founder</p>
+                                    </div>
+                                </div>
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&h=150&fit=crop" alt="Lisa" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&h=150&fit=crop" alt="Lisa" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Lisa Chang</h3>
+                                        <p class="orbit-slide-role">Marketing Director</p>
+                                    </div>
+                                </div>
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop" alt="David" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&h=150&fit=crop" alt="David" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">David Park</h3>
+                                        <p class="orbit-slide-role">Lead Designer</p>
+                                    </div>
+                                </div>
+                                <div class="orbit-slide">
+                                    <div class="orbit-slide-thumb">
+                                        <img src="https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=150&h=150&fit=crop" alt="Maria" class="rounded-full">
+                                    </div>
+                                    <div class="orbit-slide-content">
+                                        <img src="https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=150&h=150&fit=crop" alt="Maria" class="orbit-slide-image">
+                                        <h3 class="orbit-slide-name">Maria Garcia</h3>
+                                        <p class="orbit-slide-role">Product Manager</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-lg font-semibold mb-3">Code</h3>
+                        <pre class="language-javascript"><code>const autoplayDemo = new OrbitCarousel('#demo-autoplay', {
+    autoplay: {
+        delay: 2000,
+        pauseOnMouseEnter: true,
+        resumeOnMouseLeave: true
+    },
+    animation: 'fade'
+});</code></pre>
+                    </div>
+                </section>
+
+                <!-- Playground -->
+                <section id="playground" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Playground</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Interactive demo with customizable settings
+                    </p>
+                    
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <!-- Controls -->
+                        <div class="demo-card p-6">
+                            <h3 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                                <span>🎮</span> Controls
+                            </h3>
+                            
+                            <div class="space-y-6">
+                                <!-- Animation -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Animation</label>
+                                    <select id="playground-animation" class="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100">
+                                        <option value="spring">Spring</option>
+                                        <option value="slide">Slide</option>
+                                        <option value="fade">Fade</option>
+                                    </select>
+                                </div>
+                                
+                                <!-- Speed -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">Speed (ms)</label>
+                                    <input type="range" id="playground-speed" min="100" max="2000" value="600" class="w-full">
+                                    <div class="text-sm text-gray-500 mt-1">Value: <span id="speed-value">600</span>ms</div>
+                                </div>
+                                
+                                <!-- Autoplay -->
+                                <div>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" id="playground-autoplay" class="rounded">
+                                        <span class="text-sm font-medium">Enable Autoplay</span>
+                                    </label>
+                                </div>
+                                
+                                <!-- Autoplay Delay -->
+                                <div id="autoplay-settings" class="hidden">
+                                    <label class="block text-sm font-medium mb-2">Autoplay Delay (ms)</label>
+                                    <input type="range" id="playground-delay" min="1000" max="5000" value="3000" class="w-full">
+                                    <div class="text-sm text-gray-500 mt-1">Value: <span id="delay-value">3000</span>ms</div>
+                                </div>
+                                
+                                <!-- Pause on Hover -->
+                                <div id="pause-hover-setting" class="hidden">
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" id="playground-pause-hover" checked class="rounded">
+                                        <span class="text-sm font-medium">Pause on Hover</span>
+                                    </label>
+                                </div>
+                                
+                                <!-- Update Button -->
+                                <button id="update-playground" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all">
+                                    Update Carousel
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Demo -->
+                        <div class="demo-card p-8">
+                            <h3 class="text-xl font-semibold mb-4 flex items-center gap-2">
+                                <span>🎯</span> Live Demo
+                            </h3>
+                            
+                            <div id="demo-playground" class="orbit-container">
+                                <div class="orbit-wrapper">
+                                    <div class="orbit-slide">
+                                        <div class="orbit-slide-thumb">
+                                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop" alt="John" class="rounded-full">
+                                        </div>
+                                        <div class="orbit-slide-content">
+                                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop" alt="John" class="orbit-slide-image">
+                                            <h3 class="orbit-slide-name">John Smith</h3>
+                                            <p class="orbit-slide-role">Software Engineer</p>
+                                        </div>
+                                    </div>
+                                    <div class="orbit-slide">
+                                        <div class="orbit-slide-thumb">
+                                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop" alt="Sarah" class="rounded-full">
+                                        </div>
+                                        <div class="orbit-slide-content">
+                                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop" alt="Sarah" class="orbit-slide-image">
+                                            <h3 class="orbit-slide-name">Sarah Williams</h3>
+                                            <p class="orbit-slide-role">UI/UX Designer</p>
+                                        </div>
+                                    </div>
+                                    <div class="orbit-slide">
+                                        <div class="orbit-slide-thumb">
+                                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop" alt="Emma" class="rounded-full">
+                                        </div>
+                                        <div class="orbit-slide-content">
+                                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop" alt="Emma" class="orbit-slide-image">
+                                            <h3 class="orbit-slide-name">Emma Johnson</h3>
+                                            <p class="orbit-slide-role">Project Manager</p>
+                                        </div>
+                                    </div>
+                                    <div class="orbit-slide">
+                                        <div class="orbit-slide-thumb">
+                                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop" alt="Mike" class="rounded-full">
+                                        </div>
+                                        <div class="orbit-slide-content">
+                                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop" alt="Mike" class="orbit-slide-image">
+                                            <h3 class="orbit-slide-name">Mike Brown</h3>
+                                            <p class="orbit-slide-role">DevOps Specialist</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- All Options -->
+                <section id="all-options" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">All Options</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Complete configuration reference for all available options
+                    </p>
+                    
+                    <div class="demo-card p-6">
+                        <pre class="language-javascript"><code>const carousel = new OrbitCarousel('#carousel', {
+    // Animation settings
+    animation: 'spring',        // 'spring', 'slide', 'fade'
+    speed: 600,                 // Animation duration in ms
+    easing: 'ease-out',         // CSS easing function
+    
+    // Autoplay settings
+    autoplay: {
+        enabled: true,          // Enable/disable autoplay
+        delay: 3000,           // Delay between slides in ms
+        pauseOnMouseEnter: true, // Pause on hover
+        resumeOnMouseLeave: true // Resume when hover ends
+    },
+    
+    // Pagination settings
+    pagination: {
+        el: '.my-pagination',   // Pagination container selector
+        clickable: true,        // Allow clicking pagination bullets
+        renderBullet: function(index, className) {
+            return '<span class="' + className + '">' + (index + 1) + '</span>';
+        }
+    },
+    
+    // Navigation settings
+    navigation: {
+        nextEl: '.my-next-btn', // Next button selector
+        prevEl: '.my-prev-btn'  // Previous button selector
+    },
+    
+    // Loop settings
+    loop: true,                 // Enable infinite loop
+    
+    // Responsive breakpoints
+    breakpoints: {
+        640: {
+            speed: 400
+        },
+        768: {
+            speed: 500
+        }
+    },
+    
+    // Callbacks
+    on: {
+        init: function() {
+            console.log('Carousel initialized');
+        },
+        slideChange: function() {
+            console.log('Slide changed');
+        },
+        slideChangeStart: function() {
+            console.log('Slide change started');
+        },
+        slideChangeEnd: function() {
+            console.log('Slide change ended');
+        }
+    }
+});</code></pre>
+                    </div>
+                </section>
+
+                <!-- Data Attributes -->
+                <section id="data-attributes" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Data Attributes</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Configure carousel using HTML data attributes for easy setup
+                    </p>
+                    
+                    <div class="demo-card p-6 mb-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>🏷️</span> HTML Attributes
+                        </h3>
+                        <pre class="language-html"><code>&lt;div 
+    data-orbit-carousel
+    data-animation="spring"
+    data-speed="800"
+    data-autoplay="true"
+    data-autoplay-delay="4000"
+    data-pause-on-hover="true"
+    data-loop="true"
+&gt;
+    &lt;!-- Slides here --&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+    // Auto-initialize all carousels
+    OrbitCarousel.autoInit();
+&lt;/script&gt;</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>📋</span> Available Attributes
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code>data-orbit-carousel</code> - Enable carousel
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code>data-animation</code> - Animation type
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code>data-speed</code> - Animation speed
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code>data-autoplay</code> - Enable autoplay
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code>data-autoplay-delay</code> - Autoplay delay
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code>data-pause-on-hover</code> - Pause on hover
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code>data-loop</code> - Infinite loop
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code>data-easing</code> - CSS easing
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Breakpoints -->
+                <section id="breakpoints" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Breakpoints</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Responsive configuration for different screen sizes
+                    </p>
+                    
+                    <div class="demo-card p-6 mb-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>📱</span> Responsive Settings
+                        </h3>
+                        <pre class="language-javascript"><code>const carousel = new OrbitCarousel('#carousel', {
+    // Default settings
+    animation: 'spring',
+    speed: 600,
+    
+    // Responsive breakpoints
+    breakpoints: {
+        // When screen width >= 640px
+        640: {
+            animation: 'slide',
+            speed: 400
+        },
+        // When screen width >= 768px
+        768: {
+            animation: 'fade',
+            speed: 500,
+            autoplay: {
+                delay: 2000
+            }
+        },
+        // When screen width >= 1024px
+        1024: {
+            animation: 'spring',
+            speed: 800,
+            autoplay: {
+                delay: 4000
+            }
+        }
+    }
+});</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>💡</span> Tips
+                        </h3>
+                        <ul class="space-y-2 text-gray-600 dark:text-gray-400">
+                            <li>• Breakpoints are mobile-first (min-width)</li>
+                            <li>• Settings cascade from smaller to larger breakpoints</li>
+                            <li>• Any option can be overridden at specific breakpoints</li>
+                            <li>• Common breakpoints: 640px (sm), 768px (md), 1024px (lg)</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Animations -->
+                <section id="animations" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Animations</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Available animation types and customization options
+                    </p>
+                    
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="demo-card p-6">
+                            <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                                <span>🌀</span> Spring
+                            </h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-3">
+                                Smooth spring-based animation with natural movement
+                            </p>
+                            <pre class="language-javascript"><code>{
+    animation: 'spring',
+    speed: 600
+}</code></pre>
+                        </div>
+
+                        <div class="demo-card p-6">
+                            <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                                <span>➡️</span> Slide
+                            </h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-3">
+                                Classic sliding transition between slides
+                            </p>
+                            <pre class="language-javascript"><code>{
+    animation: 'slide',
+    speed: 400
+}</code></pre>
+                        </div>
+
+                        <div class="demo-card p-6">
+                            <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                                <span>✨</span> Fade
+                            </h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-3">
+                                Smooth fade in/out transition
+                            </p>
+                            <pre class="language-javascript"><code>{
+    animation: 'fade',
+    speed: 800
+}</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>🎨</span> Custom Easing
+                        </h3>
+                        <p class="mb-3 text-gray-600 dark:text-gray-400">
+                            You can customize the easing function for smoother animations:
+                        </p>
+                        <pre class="language-javascript"><code>const carousel = new OrbitCarousel('#carousel', {
+    animation: 'spring',
+    speed: 600,
+    easing: 'cubic-bezier(0.4, 0, 0.2, 1)' // Custom easing
+});
+
+// Available presets:
+// 'ease', 'ease-in', 'ease-out', 'ease-in-out', 'linear'
+// Or use custom cubic-bezier values</code></pre>
+                    </div>
+                </section>
+
+                <!-- Methods -->
+                <section id="methods" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Methods</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Control your carousel programmatically with these methods
+                    </p>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="demo-card p-6">
+                            <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                                <span>▶️</span> Navigation Methods
+                            </h3>
+                            <pre class="language-javascript"><code>// Go to next slide
+carousel.next();
+
+// Go to previous slide
+carousel.prev();
+
+// Go to specific slide (0-based index)
+carousel.goTo(2);
+
+// Go to first slide
+carousel.goToFirst();
+
+// Go to last slide
+carousel.goToLast();</code></pre>
+                        </div>
+
+                        <div class="demo-card p-6">
+                            <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                                <span>⏯️</span> Autoplay Methods
+                            </h3>
+                            <pre class="language-javascript"><code>// Start autoplay
+carousel.startAutoplay();
+
+// Stop autoplay
+carousel.stopAutoplay();
+
+// Pause autoplay temporarily
+carousel.pauseAutoplay();
+
+// Resume paused autoplay
+carousel.resumeAutoplay();</code></pre>
+                        </div>
+
+                        <div class="demo-card p-6">
+                            <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                                <span>🔄</span> Update Methods
+                            </h3>
+                            <pre class="language-javascript"><code>// Update carousel configuration
+carousel.updateConfig({
+    animation: 'fade',
+    speed: 800
+});
+
+// Refresh carousel (useful after DOM changes)
+carousel.refresh();
+
+// Destroy carousel instance
+carousel.destroy();</code></pre>
+                        </div>
+
+                        <div class="demo-card p-6">
+                            <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+                                <span>ℹ️</span> Info Methods
+                            </h3>
+                            <pre class="language-javascript"><code>// Get current slide index
+const currentIndex = carousel.getCurrentIndex();
+
+// Get total number of slides
+const totalSlides = carousel.getTotalSlides();
+
+// Check if autoplay is active
+const isAutoplayActive = carousel.isAutoplayActive();</code></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Properties -->
+                <section id="properties" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Properties</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Access carousel properties and state information
+                    </p>
+                    
+                    <div class="demo-card p-6">
+                        <pre class="language-javascript"><code>const carousel = new OrbitCarousel('#carousel');
+
+// Access carousel properties
+console.log('Current slide:', carousel.currentSlide);     // Current slide index
+console.log('Total slides:', carousel.totalSlides);       // Total number of slides
+console.log('Is animating:', carousel.isAnimating);       // Animation state
+console.log('Is autoplay active:', carousel.autoplayActive); // Autoplay state
+console.log('Configuration:', carousel.config);          // Current configuration
+console.log('Container element:', carousel.container);   // DOM container element
+console.log('Slides elements:', carousel.slides);        // Array of slide elements
+
+// Check if carousel is initialized
+if (carousel.initialized) {
+    console.log('Carousel is ready');
+}
+
+// Access internal state
+console.log('Last interaction time:', carousel.lastInteraction);
+console.log('Animation direction:', carousel.animationDirection);</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6 mt-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>📋</span> Property Reference
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code class="text-blue-600 dark:text-blue-400">currentSlide</code>
+                                    <span class="text-gray-600 dark:text-gray-400 text-sm ml-2">- Current slide index (number)</span>
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code class="text-blue-600 dark:text-blue-400">totalSlides</code>
+                                    <span class="text-gray-600 dark:text-gray-400 text-sm ml-2">- Total slides count (number)</span>
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code class="text-blue-600 dark:text-blue-400">isAnimating</code>
+                                    <span class="text-gray-600 dark:text-gray-400 text-sm ml-2">- Animation state (boolean)</span>
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code class="text-blue-600 dark:text-blue-400">autoplayActive</code>
+                                    <span class="text-gray-600 dark:text-gray-400 text-sm ml-2">- Autoplay state (boolean)</span>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code class="text-blue-600 dark:text-blue-400">config</code>
+                                    <span class="text-gray-600 dark:text-gray-400 text-sm ml-2">- Configuration object</span>
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code class="text-blue-600 dark:text-blue-400">container</code>
+                                    <span class="text-gray-600 dark:text-gray-400 text-sm ml-2">- Container DOM element</span>
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code class="text-blue-600 dark:text-blue-400">slides</code>
+                                    <span class="text-gray-600 dark:text-gray-400 text-sm ml-2">- Array of slide elements</span>
+                                </div>
+                                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded">
+                                    <code class="text-blue-600 dark:text-blue-400">initialized</code>
+                                    <span class="text-gray-600 dark:text-gray-400 text-sm ml-2">- Initialization state (boolean)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Events -->
+                <section id="events" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">Events</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Listen to carousel events for custom functionality
+                    </p>
+                    
+                    <div class="demo-card p-6 mb-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>📡</span> Event Listeners
+                        </h3>
+                        <pre class="language-javascript"><code>const carousel = new OrbitCarousel('#carousel', {
+    on: {
+        // Fired when carousel is initialized
+        init: function() {
+            console.log('Carousel initialized');
+        },
+        
+        // Fired when slide starts changing
+        slideChangeStart: function(currentSlide, nextSlide) {
+            console.log(`Changing from slide ${currentSlide} to ${nextSlide}`);
+        },
+        
+        // Fired when slide change is complete
+        slideChangeEnd: function(currentSlide, previousSlide) {
+            console.log(`Changed to slide ${currentSlide} from ${previousSlide}`);
+        },
+        
+        // Fired on every slide change (start and end)
+        slideChange: function(currentSlide) {
+            console.log(`Current slide: ${currentSlide}`);
+        },
+        
+        // Fired when autoplay starts
+        autoplayStart: function() {
+            console.log('Autoplay started');
+        },
+        
+        // Fired when autoplay stops
+        autoplayStop: function() {
+            console.log('Autoplay stopped');
+        },
+        
+        // Fired when autoplay is paused
+        autoplayPause: function() {
+            console.log('Autoplay paused');
+        },
+        
+        // Fired when autoplay is resumed
+        autoplayResume: function() {
+            console.log('Autoplay resumed');
+        },
+        
+        // Fired when carousel is destroyed
+        destroy: function() {
+            console.log('Carousel destroyed');
+        }
+    }
+});</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>🔗</span> Alternative Event Binding
+                        </h3>
+                        <p class="mb-3 text-gray-600 dark:text-gray-400">
+                            You can also bind events after initialization:
+                        </p>
+                        <pre class="language-javascript"><code>const carousel = new OrbitCarousel('#carousel');
+
+// Bind events using the on() method
+carousel.on('slideChange', function(currentSlide) {
+    // Update your custom pagination
+    updateCustomPagination(currentSlide);
+});
+
+carousel.on('autoplayStart', function() {
+    // Show autoplay indicator
+    document.querySelector('.autoplay-indicator').classList.add('active');
+});
+
+carousel.on('autoplayStop', function() {
+    // Hide autoplay indicator
+    document.querySelector('.autoplay-indicator').classList.remove('active');
+});
+
+// Remove event listeners using off() method
+carousel.off('slideChange');</code></pre>
+                    </div>
+                </section>
+
+                <!-- React -->
+                <section id="react" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">React Integration</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Use Orbit Carousel in React applications with the official React component
+                    </p>
+                    
+                    <div class="demo-card p-6 mb-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>📦</span> Installation
+                        </h3>
+                        <pre class="language-bash"><code>npm install orbit-carousel
+# React components are included in the main package</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6 mb-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>⚛️</span> Basic Usage
+                        </h3>
+                        <pre class="language-jsx"><code>import React from 'react';
+import { OrbitCarousel } from 'orbit-carousel/react';
+import 'orbit-carousel/dist/orbit-carousel.css';
+
+const teamMembers = [
+    {
+        id: 1,
+        name: 'John Doe',
+        role: 'Frontend Developer',
+        image: '/images/john.jpg',
+        thumbnail: '/images/john-thumb.jpg'
+    },
+    {
+        id: 2,
+        name: 'Jane Smith',
+        role: 'UI/UX Designer',
+        image: '/images/jane.jpg',
+        thumbnail: '/images/jane-thumb.jpg'
+    }
+    // ... more members
+];
+
+function App() {
+    return (
+        <div className="App">
+            <h1>Our Team</h1>
+            <OrbitCarousel
+                data={teamMembers}
+                animation="spring"
+                speed={600}
+                autoplay={{
+                    delay: 3000,
+                    pauseOnMouseEnter: true
+                }}
+                onSlideChange={(currentSlide) => {
+                    console.log('Current slide:', currentSlide);
+                }}
+                className="my-carousel"
+            />
+        </div>
+    );
+}
+
+export default App;</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6 mb-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>🎛️</span> Advanced React Example
+                        </h3>
+                        <pre class="language-jsx"><code>import React, { useState, useRef } from 'react';
+import { OrbitCarousel } from 'orbit-carousel/react';
+
+function AdvancedCarousel() {
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(true);
+    const carouselRef = useRef();
+    
+    const handleSlideChange = (slideIndex) => {
+        setCurrentSlide(slideIndex);
+    };
+    
+    const toggleAutoplay = () => {
+        if (isPlaying) {
+            carouselRef.current.stopAutoplay();
+        } else {
+            carouselRef.current.startAutoplay();
+        }
+        setIsPlaying(!isPlaying);
+    };
+    
+    return (
+        <div className="advanced-carousel">
+            <div className="carousel-header">
+                <h2>Team Members ({currentSlide + 1} of {teamMembers.length})</h2>
+                <button onClick={toggleAutoplay}>
+                    {isPlaying ? 'Pause' : 'Play'}
+                </button>
+            </div>
+            
+            <OrbitCarousel
+                ref={carouselRef}
+                data={teamMembers}
+                animation="fade"
+                speed={800}
+                autoplay={{
+                    delay: 4000,
+                    pauseOnMouseEnter: true
+                }}
+                breakpoints={{
+                    768: {
+                        animation: 'slide',
+                        speed: 600
+                    }
+                }}
+                onSlideChange={handleSlideChange}
+                onInit={() => console.log('Carousel initialized')}
+                className="team-carousel"
+            />
+            
+            <div className="custom-controls">
+                <button onClick={() => carouselRef.current.prev()}>
+                    Previous
+                </button>
+                <span>Slide {currentSlide + 1}</span>
+                <button onClick={() => carouselRef.current.next()}>
+                    Next
+                </button>
+            </div>
+        </div>
+    );
+}
+
+export default AdvancedCarousel;</code></pre>
+                    </div>
+
+                    <div class="demo-card p-6">
+                        <h3 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                            <span>📋</span> React Props Reference
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                                        <th class="py-2 pr-4">Prop</th>
+                                        <th class="py-2 pr-4">Type</th>
+                                        <th class="py-2 pr-4">Default</th>
+                                        <th class="py-2">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-sm">
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-2 pr-4"><code>data</code></td>
+                                        <td class="py-2 pr-4">Array</td>
+                                        <td class="py-2 pr-4">[]</td>
+                                        <td class="py-2">Array of slide data objects</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-2 pr-4"><code>animation</code></td>
+                                        <td class="py-2 pr-4">String</td>
+                                        <td class="py-2 pr-4">'spring'</td>
+                                        <td class="py-2">Animation type: 'spring', 'slide', 'fade'</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-2 pr-4"><code>speed</code></td>
+                                        <td class="py-2 pr-4">Number</td>
+                                        <td class="py-2 pr-4">600</td>
+                                        <td class="py-2">Animation duration in milliseconds</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-2 pr-4"><code>autoplay</code></td>
+                                        <td class="py-2 pr-4">Object/Boolean</td>
+                                        <td class="py-2 pr-4">false</td>
+                                        <td class="py-2">Autoplay configuration</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-2 pr-4"><code>onSlideChange</code></td>
+                                        <td class="py-2 pr-4">Function</td>
+                                        <td class="py-2 pr-4">null</td>
+                                        <td class="py-2">Callback when slide changes</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-2 pr-4"><code>onInit</code></td>
+                                        <td class="py-2 pr-4">Function</td>
+                                        <td class="py-2 pr-4">null</td>
+                                        <td class="py-2">Callback when carousel initializes</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                        <td class="py-2 pr-4"><code>className</code></td>
+                                        <td class="py-2 pr-4">String</td>
+                                        <td class="py-2 pr-4">''</td>
+                                        <td class="py-2">Custom CSS class for the carousel</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- About -->
+                <section id="about" class="mb-16">
+                    <h2 class="text-4xl font-bold mb-6">About Me</h2>
+                    <p class="text-xl text-gray-600 dark:text-gray-400 mb-8">
+                        Hi! I'm Mahedi Amin, the creator of Orbit Carousel
+                    </p>
+                    
+                    <div class="demo-card p-8">
+                        <div class="flex flex-col lg:flex-row gap-8 items-center">
+                            <div class="w-40 h-40 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center text-white text-6xl font-bold shadow-2xl">
+                                MA
+                            </div>
+                            
+                            <div class="flex-1 text-center lg:text-left">
+                                <h3 class="text-3xl font-bold mb-3 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                                    Mahedi Amin
+                                </h3>
+                                <p class="text-lg text-gray-600 dark:text-gray-400 mb-4">
+                                    Full Stack Developer & Open Source Enthusiast
+                                </p>
+                                
+                                <p class="mb-6 text-gray-700 dark:text-gray-300 leading-relaxed">
+                                    I'm passionate about creating beautiful, performant web components that developers love to use. 
+                                    Orbit Carousel is my latest project, combining modern JavaScript with smooth animations to create 
+                                    a unique carousel experience. When I'm not coding, I enjoy exploring new technologies and 
+                                    contributing to open source projects.
+                                </p>
+                                
+                                <div class="flex flex-wrap gap-4 justify-center lg:justify-start">
+                                    <a href="https://github.com/MahediAmin" target="_blank" class="contact-btn github-btn">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                                        </svg>
+                                        GitHub Profile
+                                    </a>
+                                    
+                                    <a href="https://wa.me/8801778235029" target="_blank" class="contact-btn whatsapp-btn">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                                        </svg>
+                                        WhatsApp: +880 1778 235029
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 pt-8 border-t border-gray-200 dark:border-gray-700">
+                            <h4 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                                <span>💬</span> Get in Touch
+                            </h4>
+                            <p class="text-gray-600 dark:text-gray-400 leading-relaxed">
+                                Feel free to reach out if you have any questions, suggestions, or just want to say hi! 
+                                I'm always happy to help and love hearing from developers using Orbit Carousel. Whether 
+                                you need support, want to report a bug, or have ideas for new features, don't hesitate to contact me.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../../src/orbit-carousel.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-html.min.js"></script>
+    
+    <script>
+        // Theme management
+        const lightBtn = document.getElementById('light-btn');
+        const darkBtn = document.getElementById('dark-btn');
+        const systemBtn = document.getElementById('system-btn');
+        
+        // Get saved theme or default to system
+        let currentTheme = localStorage.getItem('theme') || 'system';
+        
+        function updateTheme() {
+            // Remove all theme classes
+            document.documentElement.classList.remove('dark');
+            lightBtn.classList.remove('active');
+            darkBtn.classList.remove('active');
+            systemBtn.classList.remove('active');
+            
+            if (currentTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+                darkBtn.classList.add('active');
+            } else if (currentTheme === 'light') {
+                lightBtn.classList.add('active');
+            } else {
+                // System preference
+                systemBtn.classList.add('active');
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.classList.add('dark');
+                }
+            }
+        }
+        
+        // Theme button handlers
+        lightBtn.addEventListener('click', () => {
+            currentTheme = 'light';
+            localStorage.setItem('theme', 'light');
+            updateTheme();
+        });
+        
+        darkBtn.addEventListener('click', () => {
+            currentTheme = 'dark';
+            localStorage.setItem('theme', 'dark');
+            updateTheme();
+        });
+        
+        systemBtn.addEventListener('click', () => {
+            currentTheme = 'system';
+            localStorage.setItem('theme', 'system');
+            updateTheme();
+        });
+        
+        // Listen for system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if (currentTheme === 'system') {
+                updateTheme();
+            }
+        });
+        
+        // Initialize theme
+        updateTheme();
+        
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('mobile-overlay');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('translate-x-0');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        });
+        
+        overlay.addEventListener('click', () => {
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('translate-x-0');
+            overlay.classList.add('hidden');
+        });
+        
+        // Sidebar navigation
+        const sidebarItems = document.querySelectorAll('.sidebar-item[data-section]');
+        const sections = document.querySelectorAll('section[id]');
+        
+        // Active section tracking
+        function updateActiveSection() {
+            let currentSection = '';
+            sections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= 200 && rect.bottom > 200) {
+                    currentSection = section.id;
+                }
+            });
+            
+            sidebarItems.forEach(item => {
+                const section = item.getAttribute('data-section');
+                if (section === currentSection) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+        
+        // Smooth scroll for sidebar links
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = item.getAttribute('data-section');
+                const target = document.getElementById(section);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    // Close mobile menu
+                    sidebar.classList.add('-translate-x-full');
+                    sidebar.classList.remove('translate-x-0');
+                    overlay.classList.add('hidden');
+                }
+            });
+        });
+        
+        // Scroll listener
+        window.addEventListener('scroll', updateActiveSection);
+        
+        // Initialize
+        updateActiveSection();
+        
+        // Initialize carousels
+        const basicDemo = new OrbitCarousel('#demo-basic', {
+            animation: 'spring'
+        });
+        
+        const staticDemo = new OrbitCarousel('#demo-static', {
+            autoplay: false,
+            animation: 'slide'
+        });
+        
+        const autoplayDemo = new OrbitCarousel('#demo-autoplay', {
+            autoplay: {
+                delay: 2000,
+                pauseOnMouseEnter: true,
+                resumeOnMouseLeave: true
+            },
+            animation: 'fade'
+        });
+        
+        // Playground functionality
+        let playgroundCarousel = new OrbitCarousel('#demo-playground', {
+            animation: 'spring'
+        });
+        
+        // Playground controls
+        const playgroundAnimation = document.getElementById('playground-animation');
+        const playgroundSpeed = document.getElementById('playground-speed');
+        const speedValue = document.getElementById('speed-value');
+        const playgroundAutoplay = document.getElementById('playground-autoplay');
+        const playgroundDelay = document.getElementById('playground-delay');
+        const delayValue = document.getElementById('delay-value');
+        const playgroundPauseHover = document.getElementById('playground-pause-hover');
+        const autoplaySettings = document.getElementById('autoplay-settings');
+        const pauseHoverSetting = document.getElementById('pause-hover-setting');
+        const updateButton = document.getElementById('update-playground');
+        
+        // Update speed value display
+        playgroundSpeed.addEventListener('input', () => {
+            speedValue.textContent = playgroundSpeed.value;
+        });
+        
+        // Update delay value display
+        playgroundDelay.addEventListener('input', () => {
+            delayValue.textContent = playgroundDelay.value;
+        });
+        
+        // Show/hide autoplay settings
+        playgroundAutoplay.addEventListener('change', () => {
+            if (playgroundAutoplay.checked) {
+                autoplaySettings.classList.remove('hidden');
+                pauseHoverSetting.classList.remove('hidden');
+            } else {
+                autoplaySettings.classList.add('hidden');
+                pauseHoverSetting.classList.add('hidden');
+            }
+        });
+        
+        // Update playground carousel
+        updateButton.addEventListener('click', () => {
+            // Destroy existing carousel
+            playgroundCarousel.destroy();
+            
+            // Create new configuration
+            const config = {
+                animation: playgroundAnimation.value,
+                speed: parseInt(playgroundSpeed.value)
+            };
+            
+            // Add autoplay if enabled
+            if (playgroundAutoplay.checked) {
+                config.autoplay = {
+                    delay: parseInt(playgroundDelay.value),
+                    pauseOnMouseEnter: playgroundPauseHover.checked,
+                    resumeOnMouseLeave: playgroundPauseHover.checked
+                };
+            } else {
+                config.autoplay = false;
+            }
+            
+            // Initialize new carousel with updated config
+            playgroundCarousel = new OrbitCarousel('#demo-playground', config);
+            
+            // Show feedback
+            updateButton.textContent = 'Updated!';
+            updateButton.classList.add('bg-green-500', 'hover:bg-green-600');
+            updateButton.classList.remove('bg-gradient-to-r', 'from-blue-500', 'to-purple-600', 'hover:from-blue-600', 'hover:to-purple-700');
+            
+            setTimeout(() => {
+                updateButton.textContent = 'Update Carousel';
+                updateButton.classList.remove('bg-green-500', 'hover:bg-green-600');
+                updateButton.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-purple-600', 'hover:from-blue-600', 'hover:to-purple-700');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

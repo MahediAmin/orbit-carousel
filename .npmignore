@@ -1,0 +1,41 @@
+# Source files (only ship built files)
+src/
+!dist/
+
+# Build scripts
+build.js
+build.sh
+PUBLISHING-GUIDE.md
+
+# Demo files
+demos/
+
+# Development files
+.gitignore
+.eslintrc*
+.prettierrc*
+tsconfig*.json
+*.config.js
+
+# Documentation source
+docs/
+
+# Tests
+__tests__/
+*.test.*
+*.spec.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Git
+.git/
+.github/
